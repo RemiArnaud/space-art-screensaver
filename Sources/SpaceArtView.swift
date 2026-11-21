@@ -5,9 +5,10 @@ import QuartzCore
 /// A macOS screen saver that slowly pans and crossfades through
 /// classic painterly space art (John Berkey, Chris Foss).
 ///
-/// Each image is shown for ~24 seconds with a slow Ken Burns zoom,
-/// then crossfades into the next. Runs full-screen and in the
-/// System Settings preview pane.
+/// Each image is shown for ~24 seconds while it slowly drifts and
+/// zooms — a Ken Burns pan, so the ships and stations seem to glide
+/// across the screen — then crossfades into the next. Runs full-screen
+/// and in the System Settings preview pane.
 final class SpaceArtView: ScreenSaverView {
 
     /// How long each image stays on screen.
@@ -19,12 +20,65 @@ final class SpaceArtView: ScreenSaverView {
     /// To add your own art, drop a .jpg into Resources/ and add its
     /// name here, then rebuild.
     private static let imageNames = [
-        "berkey-city-ship",
-        "berkey-flyover",
-        "berkey-station",
+        "berkey-116-22-white-oval-ship-red-dot",
+        "berkey-120-14-underwater-ships-on-blue",
+        "berkey-128-20-oval-ship-with-red",
+        "berkey-129-20-exchange-to-left",
+        "berkey-13-17-instant-survey",
+        "berkey-27-19-space-sphere",
+        "berkey-8-19-fire-charge",
+        "berkey-96-9-single-ship",
+        "berkey-97-9-white-ship",
+        "berkey-alien-landscape",
+        "berkey-battle-1920",
+        "berkey-boiling-globe-114-221052",
+        "berkey-brians-crash",
+        "berkey-burning-city-121061",
+        "berkey-canyon-scan-5-1031",
+        "berkey-cathedral",
+        "berkey-defending-rose",
         "berkey-desert",
-        "berkey-tether",
-        "foss-ship",
+        "berkey-fire-escape-5-1029",
+        "berkey-fly-over",
+        "berkey-fools-quarry-121064",
+        "berkey-garbage-chronicles-refrain",
+        "berkey-guarded-space",
+        "berkey-how-many-aretheir-121066",
+        "berkey-inside-the-sphere",
+        "berkey-pre-flight-5-1030",
+        "berkey-saucer",
+        "berkey-skull-ship-5-1033",
+        "berkey-space-study",
+        "berkey-space-study-115-221058",
+        "berkey-space-study-664-25-1034",
+        "berkey-space-study-665-25-1035",
+        "berkey-space-study-666-25-1036",
+        "berkey-space-study-667-25-1048",
+        "berkey-space-study-668-25-1037",
+        "berkey-space-study-671-25-1038",
+        "berkey-space-study-672-25-1039",
+        "berkey-space-study-673-25-1040",
+        "berkey-space-study-675-25-1043",
+        "berkey-space-study-676-25-1050",
+        "berkey-space-study-677-25-1046",
+        "berkey-space-study-679-25-1045",
+        "berkey-space-study-695-221057",
+        "berkey-space-study-696-221053",
+        "berkey-space-study-697-221056",
+        "berkey-space-study-699-221054",
+        "berkey-stacked-energy",
+        "berkey-starwars-poster",
+        "berkey-station-light-19-1025",
+        "berkey-the-fire-this-time-marked",
+        "berkey-the-golden-ship",
+        "berkey-the-long-red-line-121060",
+        "berkey-three-are-one",
+        "berkey-three-ships",
+        "burns-conquering-sword",
+        "elson-ringed-planet",
+        "foss-orig-greylensman-foss",
+        "foss-tethered",
+        "white-a-habitat",
     ]
 
     private var images: [CGImage] = []
@@ -53,7 +107,7 @@ final class SpaceArtView: ScreenSaverView {
         if let first = images.first, !layers.isEmpty {
             layers[0].contents = first
             layers[0].opacity = 1
-            startKenBurns(on: layers[0], zoomIn: true)
+            startMotion(on: layers[0], seed: 0)
         }
     }
 
@@ -112,7 +166,7 @@ final class SpaceArtView: ScreenSaverView {
         let outgoing = layers[visibleLayer]
         incoming.contents = images[currentImage]
         incoming.opacity = 0
-        startKenBurns(on: incoming, zoomIn: currentImage % 2 == 0)
+        startMotion(on: incoming, seed: currentImage)
         CATransaction.begin()
         CATransaction.setAnimationDuration(Self.fadeDuration)
         incoming.opacity = 1
@@ -121,16 +175,45 @@ final class SpaceArtView: ScreenSaverView {
         visibleLayer = 1 - visibleLayer
     }
 
-    /// Slow zoom in (or out) across the slide's lifetime.
-    private func startKenBurns(on sublayer: CALayer, zoomIn: Bool) {
-        sublayer.removeAnimation(forKey: "kenburns")
+    /// Slow Ken Burns drift: a gentle zoom combined with a slow pan,
+    /// so the scene feels like it is gliding. The direction varies
+    /// from slide to slide. The zoom leaves enough margin that the
+    /// pan never exposes the edge of the image.
+    private func startMotion(on sublayer: CALayer, seed: Int) {
+        sublayer.removeAnimation(forKey: "motion")
+        let duration = Self.slideDuration + Self.fadeDuration
+
+        // Zoom: alternate in / out so consecutive slides feel different.
+        let zoomIn = seed % 2 == 0
         let zoom = CABasicAnimation(keyPath: "transform.scale")
-        zoom.fromValue = zoomIn ? 1.0 : 1.14
-        zoom.toValue = zoomIn ? 1.14 : 1.0
-        zoom.duration = Self.slideDuration + Self.fadeDuration
-        zoom.fillMode = .forwards
-        zoom.isRemovedOnCompletion = false
-        sublayer.add(zoom, forKey: "kenburns")
+        zoom.fromValue = zoomIn ? 1.02 : 1.16
+        zoom.toValue = zoomIn ? 1.16 : 1.02
+        zoom.duration = duration
+
+        // Pan: up to ~3% of the smaller screen dimension, in one of
+        // four diagonal directions, cycling with the slide index.
+        let span = min(bounds.width, bounds.height)
+        let dx = 0.03 * span
+        let dy = 0.015 * span
+        let directions: [(CGFloat, CGFloat)] = [
+            (dx, dy), (-dx, -dy), (dx, -dy), (-dx, dy),
+        ]
+        let (tx, ty) = directions[seed % directions.count]
+        let panX = CABasicAnimation(keyPath: "transform.translation.x")
+        panX.fromValue = zoomIn ? -tx : tx
+        panX.toValue = zoomIn ? tx : -tx
+        panX.duration = duration
+        let panY = CABasicAnimation(keyPath: "transform.translation.y")
+        panY.fromValue = zoomIn ? -ty : ty
+        panY.toValue = zoomIn ? ty : -ty
+        panY.duration = duration
+
+        let group = CAAnimationGroup()
+        group.animations = [zoom, panX, panY]
+        group.duration = duration
+        group.fillMode = .forwards
+        group.isRemovedOnCompletion = false
+        sublayer.add(group, forKey: "motion")
     }
 
     override var hasConfigureSheet: Bool { false }

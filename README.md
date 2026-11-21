@@ -4,8 +4,10 @@ A screen saver that slowly pans and crossfades through classic painterly
 space art: huge stations and ships hanging over planets, in the style of
 John Berkey and Chris Foss.
 
-Each image stays on screen for about 24 seconds with a slow Ken Burns zoom,
-then crossfades into the next. Works full-screen and in the System Settings
+Each image stays on screen for about 24 seconds while it slowly drifts and
+zooms — a Ken Burns pan, so the ships and stations seem to glide across the
+screen — then crossfades into the next. A full cycle through all 59 images
+takes about 25 minutes. Works full-screen and in the System Settings
 preview pane.
 
 ## Install
@@ -38,18 +40,19 @@ with `swiftc`.
 
 ## Artwork
 
-The bundled images are paintings by John Berkey (five) and Chris Foss (one),
-included here for personal use as a screen saver:
+59 paintings, all at least 1400 px on the long edge (most 1500 px, the
+largest 3000 px), included here for personal use as a screen saver:
 
-- `berkey-city-ship.jpg` — John Berkey, city-ship over a planet
-- `berkey-flyover.jpg` — John Berkey, "Fly-Over"
-- `berkey-station.jpg` — John Berkey, station complex over a cratered world
-- `berkey-desert.jpg` — John Berkey, station over a desert landscape
-- `berkey-tether.jpg` — John Berkey, tethered station
-- `foss-ship.jpg` — Chris Foss, striped starship
+- **John Berkey** (54) — including "Fly-Over", the 1977 Star Wars
+  soundtrack poster, and a run of his Space Study paintings
+- **Chris Foss** (2) — including a tethered ship over an asteroid field
+- **Peter Elson** (1) — a starship dwarfed by a ringed planet
+- **Jim Burns** (1) — "His Conquering Sword"
+- **Tim White** (1) — an A-shaped orbital habitat over a green planet
 
 ## How it works
 
 `Sources/SpaceArtView.swift` is a single `ScreenSaverView` subclass. Two
 `CALayer`s alternate: the incoming layer gets the next image and a slow
-scale animation, then a `CATransaction` crossfades the two layers.
+combined zoom-and-pan animation, then a `CATransaction` crossfades the two
+layers. The pan direction and zoom direction vary from slide to slide.
