@@ -6,7 +6,7 @@ John Berkey and Chris Foss.
 
 Each image stays on screen for about 24 seconds while it slowly drifts and
 zooms — a Ken Burns pan, so the ships and stations seem to glide across the
-screen — then crossfades into the next. A full cycle through all 59 images
+screen — then crossfades into the next. A full cycle through all 60 images
 takes about 25 minutes. Works full-screen and in the System Settings
 preview pane.
 
@@ -40,7 +40,7 @@ with `swiftc`.
 
 ## Artwork
 
-59 paintings, all at least 1400 px on the long edge (most 1500 px, the
+60 paintings, all at least 1400 px on the long edge (most 1500 px, the
 largest 3000 px), included here for personal use as a screen saver:
 
 - **John Berkey** (54) — including "Fly-Over", the 1977 Star Wars
@@ -49,6 +49,8 @@ largest 3000 px), included here for personal use as a screen saver:
 - **Peter Elson** (1) — a starship dwarfed by a ringed planet
 - **Jim Burns** (1) — "His Conquering Sword"
 - **Tim White** (1) — an A-shaped orbital habitat over a green planet
+- **AI-generated, Berkey/Foss style** (1) — a ringed station over a
+  snow-covered planet at dusk (winter 2026)
 
 ## How it works
 
