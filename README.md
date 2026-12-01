@@ -6,7 +6,7 @@ John Berkey and Chris Foss.
 
 Each image stays on screen for about 24 seconds while it slowly drifts and
 zooms — a Ken Burns pan, so the ships and stations seem to glide across the
-screen — then crossfades into the next. A full cycle through all 60 images
+screen — then crossfades into the next. A full cycle through all 61 images
 takes about 25 minutes. Works full-screen and in the System Settings
 preview pane.
 
@@ -40,7 +40,7 @@ with `swiftc`.
 
 ## Artwork
 
-60 paintings, all at least 1400 px on the long edge (most 1500 px, the
+61 paintings, all at least 1400 px on the long edge (most 1500 px, the
 largest 3000 px), included here for personal use as a screen saver:
 
 - **John Berkey** (54) — including "Fly-Over", the 1977 Star Wars

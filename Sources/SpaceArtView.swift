@@ -80,6 +80,7 @@ final class SpaceArtView: ScreenSaverView {
         "foss-tethered",
         "white-a-habitat",
         "winter-station-dusk",
+        "orbital-shipyard-dawn",
     ]
 
     private var images: [CGImage] = []
